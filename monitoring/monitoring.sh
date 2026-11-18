@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Global monitoring checks. Usage: ./monitoring.sh verify
+# Global monitoring. Usage: ./monitoring.sh verify | export
 set -Eeuo pipefail
 cd "$(dirname "$0")"
 URL=https://monitor.tail0ca86f.ts.net
@@ -29,7 +29,19 @@ cmd_verify() {
   return "$failed"
 }
 
+# Writes every dashboard saved in the UI back to grafana/dashboards, so it reaches git and the backup.
+cmd_export() {
+  local uid
+  # Viewer service account "dashboard-export"; the token never leaves secrets/.
+  api() { curl -fsS -H "Authorization: Bearer $(cat secrets/grafana-export.token)" "$URL$1"; }
+  for uid in $(api '/api/search?type=dash-db' | python3 -I -c 'import json,sys; print(" ".join(d["uid"] for d in json.load(sys.stdin)))'); do
+    api "/api/dashboards/uid/$uid" | python3 -I -c 'import json,sys; d=json.load(sys.stdin)["dashboard"]; [d.pop(k, None) for k in ("id", "version")]; print(json.dumps(d, indent=2))' > "grafana/dashboards/$uid.json"
+    printf 'exported %s\n' "$uid"
+  done
+}
+
 case ${1:-} in
   verify) cmd_verify ;;
-  *) printf 'usage: %s verify\n' "$0" >&2; exit 2 ;;
+  export) cmd_export ;;
+  *) printf 'usage: %s verify | export\n' "$0" >&2; exit 2 ;;
 esac

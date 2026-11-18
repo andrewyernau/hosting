@@ -1,81 +1,64 @@
 {
-  "uid": "hosts",
-  "title": "Hosts",
-  "schemaVersion": 41,
-  "refresh": "1m",
-  "time": {
-    "from": "now-6h",
-    "to": "now"
-  },
   "panels": [
     {
+      "datasource": {
+        "type": "prometheus",
+        "uid": "prometheus"
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "percentunit"
+        },
+        "overrides": []
+      },
+      "gridPos": {
+        "h": 8,
+        "w": 12,
+        "x": 0,
+        "y": 0
+      },
       "id": 1,
-      "title": "CPU used",
-      "type": "timeseries",
-      "gridPos": {
-        "x": 0,
-        "y": 0,
-        "w": 12,
-        "h": 8
-      },
-      "datasource": {
-        "type": "prometheus",
-        "uid": "prometheus"
-      },
-      "fieldConfig": {
-        "defaults": {
-          "unit": "percentunit"
-        },
-        "overrides": []
-      },
       "targets": [
         {
-          "refId": "A",
           "expr": "1 - avg by (instance) (rate(node_cpu_seconds_total{mode=\"idle\",instance=~\"minipc|vps\"}[5m]))",
+          "instant": false,
           "legendFormat": "{{instance}}",
-          "instant": false
+          "refId": "A"
         }
-      ]
+      ],
+      "title": "CPU used",
+      "type": "timeseries"
     },
     {
+      "datasource": {
+        "type": "prometheus",
+        "uid": "prometheus"
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "percentunit"
+        },
+        "overrides": []
+      },
+      "gridPos": {
+        "h": 8,
+        "w": 12,
+        "x": 12,
+        "y": 0
+      },
       "id": 2,
-      "title": "Memory used",
-      "type": "timeseries",
-      "gridPos": {
-        "x": 12,
-        "y": 0,
-        "w": 12,
-        "h": 8
-      },
-      "datasource": {
-        "type": "prometheus",
-        "uid": "prometheus"
-      },
-      "fieldConfig": {
-        "defaults": {
-          "unit": "percentunit"
-        },
-        "overrides": []
-      },
       "targets": [
         {
-          "refId": "A",
           "expr": "1 - node_memory_MemAvailable_bytes{instance=~\"minipc|vps\"} / node_memory_MemTotal_bytes",
+          "instant": false,
           "legendFormat": "{{instance}}",
-          "instant": false
+          "refId": "A"
         }
-      ]
+      ],
+      "title": "Memory used",
+      "type": "timeseries"
     },
     {
-      "id": 3,
-      "title": "Disk used",
-      "type": "bargauge",
-      "gridPos": {
-        "x": 0,
-        "y": 8,
-        "w": 12,
-        "h": 8
-      },
       "datasource": {
         "type": "prometheus",
         "uid": "prometheus"
@@ -86,25 +69,25 @@
         },
         "overrides": []
       },
+      "gridPos": {
+        "h": 8,
+        "w": 12,
+        "x": 0,
+        "y": 8
+      },
+      "id": 3,
       "targets": [
         {
-          "refId": "A",
           "expr": "1 - node_filesystem_avail_bytes{fstype!~\"tmpfs|overlay|squashfs\"} / node_filesystem_size_bytes",
+          "instant": true,
           "legendFormat": "{{instance}} {{mountpoint}}",
-          "instant": true
+          "refId": "A"
         }
-      ]
+      ],
+      "title": "Disk used",
+      "type": "bargauge"
     },
     {
-      "id": 4,
-      "title": "Load",
-      "type": "timeseries",
-      "gridPos": {
-        "x": 12,
-        "y": 8,
-        "w": 12,
-        "h": 8
-      },
       "datasource": {
         "type": "prometheus",
         "uid": "prometheus"
@@ -113,25 +96,25 @@
         "defaults": {},
         "overrides": []
       },
+      "gridPos": {
+        "h": 8,
+        "w": 12,
+        "x": 12,
+        "y": 8
+      },
+      "id": 4,
       "targets": [
         {
-          "refId": "A",
           "expr": "node_load5",
+          "instant": false,
           "legendFormat": "{{instance}}",
-          "instant": false
+          "refId": "A"
         }
-      ]
+      ],
+      "title": "Load",
+      "type": "timeseries"
     },
     {
-      "id": 5,
-      "title": "Temperature, miniPC",
-      "type": "timeseries",
-      "gridPos": {
-        "x": 0,
-        "y": 16,
-        "w": 12,
-        "h": 8
-      },
       "datasource": {
         "type": "prometheus",
         "uid": "prometheus"
@@ -142,25 +125,25 @@
         },
         "overrides": []
       },
+      "gridPos": {
+        "h": 8,
+        "w": 12,
+        "x": 0,
+        "y": 16
+      },
+      "id": 5,
       "targets": [
         {
-          "refId": "A",
           "expr": "node_hwmon_temp_celsius{instance=\"minipc\"}",
+          "instant": false,
           "legendFormat": "{{chip}} {{sensor}}",
-          "instant": false
+          "refId": "A"
         }
-      ]
+      ],
+      "title": "Temperature, miniPC",
+      "type": "timeseries"
     },
     {
-      "id": 6,
-      "title": "VPS network",
-      "type": "timeseries",
-      "gridPos": {
-        "x": 12,
-        "y": 16,
-        "w": 12,
-        "h": 8
-      },
       "datasource": {
         "type": "prometheus",
         "uid": "prometheus"
@@ -171,31 +154,31 @@
         },
         "overrides": []
       },
+      "gridPos": {
+        "h": 8,
+        "w": 12,
+        "x": 12,
+        "y": 16
+      },
+      "id": 6,
       "targets": [
         {
-          "refId": "A",
           "expr": "rate(node_network_receive_bytes_total{instance=\"vps\",device=~\"eth0|wg0\"}[5m])",
+          "instant": false,
           "legendFormat": "{{device}} in",
-          "instant": false
+          "refId": "A"
         },
         {
-          "refId": "B",
           "expr": "rate(node_network_transmit_bytes_total{instance=\"vps\",device=~\"eth0|wg0\"}[5m])",
+          "instant": false,
           "legendFormat": "{{device}} out",
-          "instant": false
+          "refId": "B"
         }
-      ]
+      ],
+      "title": "VPS network",
+      "type": "timeseries"
     },
     {
-      "id": 7,
-      "title": "HAProxy connections",
-      "type": "timeseries",
-      "gridPos": {
-        "x": 0,
-        "y": 24,
-        "w": 12,
-        "h": 8
-      },
       "datasource": {
         "type": "prometheus",
         "uid": "prometheus"
@@ -204,25 +187,25 @@
         "defaults": {},
         "overrides": []
       },
+      "gridPos": {
+        "h": 8,
+        "w": 12,
+        "x": 0,
+        "y": 24
+      },
+      "id": 7,
       "targets": [
         {
-          "refId": "A",
           "expr": "haproxy_frontend_current_sessions",
+          "instant": false,
           "legendFormat": "{{proxy}}",
-          "instant": false
+          "refId": "A"
         }
-      ]
+      ],
+      "title": "HAProxy connections",
+      "type": "timeseries"
     },
     {
-      "id": 8,
-      "title": "HAProxy traffic",
-      "type": "timeseries",
-      "gridPos": {
-        "x": 12,
-        "y": 24,
-        "w": 12,
-        "h": 8
-      },
       "datasource": {
         "type": "prometheus",
         "uid": "prometheus"
@@ -233,14 +216,31 @@
         },
         "overrides": []
       },
+      "gridPos": {
+        "h": 8,
+        "w": 12,
+        "x": 12,
+        "y": 24
+      },
+      "id": 8,
       "targets": [
         {
-          "refId": "A",
           "expr": "sum by (proxy) (rate(haproxy_frontend_bytes_in_total[5m]) + rate(haproxy_frontend_bytes_out_total[5m]))",
+          "instant": false,
           "legendFormat": "{{proxy}}",
-          "instant": false
+          "refId": "A"
         }
-      ]
+      ],
+      "title": "HAProxy traffic",
+      "type": "timeseries"
     }
-  ]
+  ],
+  "refresh": "1m",
+  "schemaVersion": 41,
+  "time": {
+    "from": "now-6h",
+    "to": "now"
+  },
+  "title": "Hosts",
+  "uid": "hosts"
 }

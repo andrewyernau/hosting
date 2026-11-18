@@ -1,5 +1,7 @@
 apiVersion: 1
 providers:
+  # Dashboards are edited in the Grafana UI. ./monitoring.sh export writes them back here.
   - name: Monitoring
     type: file
+    allowUiUpdates: true
     options: {path: /etc/grafana/dashboards}

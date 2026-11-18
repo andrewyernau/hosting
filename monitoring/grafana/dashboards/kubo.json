@@ -1,104 +1,87 @@
 {
-  "uid": "kubo",
-  "title": "Kubo",
-  "schemaVersion": 41,
-  "refresh": "1m",
-  "time": {
-    "from": "now-6h",
-    "to": "now"
-  },
   "panels": [
     {
+      "datasource": {
+        "type": "prometheus",
+        "uid": "prometheus"
+      },
+      "fieldConfig": {
+        "defaults": {},
+        "overrides": []
+      },
+      "gridPos": {
+        "h": 4,
+        "w": 6,
+        "x": 0,
+        "y": 0
+      },
       "id": 1,
-      "title": "API",
-      "type": "stat",
-      "gridPos": {
-        "x": 0,
-        "y": 0,
-        "w": 6,
-        "h": 4
-      },
-      "datasource": {
-        "type": "prometheus",
-        "uid": "prometheus"
-      },
-      "fieldConfig": {
-        "defaults": {},
-        "overrides": []
-      },
       "targets": [
         {
-          "refId": "A",
           "expr": "up{job=\"gaming-api\"}",
+          "instant": true,
           "legendFormat": "",
-          "instant": true
+          "refId": "A"
         }
-      ]
+      ],
+      "title": "API",
+      "type": "stat"
     },
     {
-      "id": 2,
-      "title": "Worker",
-      "type": "stat",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "prometheus"
+      },
+      "fieldConfig": {
+        "defaults": {},
+        "overrides": []
+      },
       "gridPos": {
+        "h": 4,
+        "w": 6,
         "x": 6,
-        "y": 0,
-        "w": 6,
-        "h": 4
+        "y": 0
       },
-      "datasource": {
-        "type": "prometheus",
-        "uid": "prometheus"
-      },
-      "fieldConfig": {
-        "defaults": {},
-        "overrides": []
-      },
+      "id": 2,
       "targets": [
         {
-          "refId": "A",
           "expr": "up{job=\"gaming-worker\"}",
+          "instant": true,
           "legendFormat": "",
-          "instant": true
+          "refId": "A"
         }
-      ]
+      ],
+      "title": "Worker",
+      "type": "stat"
     },
     {
-      "id": 3,
-      "title": "PostgreSQL",
-      "type": "stat",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "prometheus"
+      },
+      "fieldConfig": {
+        "defaults": {},
+        "overrides": []
+      },
       "gridPos": {
+        "h": 4,
+        "w": 6,
         "x": 12,
-        "y": 0,
-        "w": 6,
-        "h": 4
+        "y": 0
       },
-      "datasource": {
-        "type": "prometheus",
-        "uid": "prometheus"
-      },
-      "fieldConfig": {
-        "defaults": {},
-        "overrides": []
-      },
+      "id": 3,
       "targets": [
         {
-          "refId": "A",
           "expr": "pg_up",
+          "instant": true,
           "legendFormat": "",
-          "instant": true
+          "refId": "A"
         }
-      ]
+      ],
+      "title": "PostgreSQL",
+      "type": "stat"
     },
     {
-      "id": 4,
-      "title": "Jobs pending",
-      "type": "stat",
-      "gridPos": {
-        "x": 18,
-        "y": 0,
-        "w": 6,
-        "h": 4
-      },
       "datasource": {
         "type": "prometheus",
         "uid": "prometheus"
@@ -107,25 +90,25 @@
         "defaults": {},
         "overrides": []
       },
+      "gridPos": {
+        "h": 4,
+        "w": 6,
+        "x": 18,
+        "y": 0
+      },
+      "id": 4,
       "targets": [
         {
-          "refId": "A",
           "expr": "yernau_gaming_jobs_pending",
+          "instant": true,
           "legendFormat": "",
-          "instant": true
+          "refId": "A"
         }
-      ]
+      ],
+      "title": "Jobs pending",
+      "type": "stat"
     },
     {
-      "id": 5,
-      "title": "Requests by status",
-      "type": "timeseries",
-      "gridPos": {
-        "x": 0,
-        "y": 4,
-        "w": 12,
-        "h": 8
-      },
       "datasource": {
         "type": "prometheus",
         "uid": "prometheus"
@@ -136,25 +119,25 @@
         },
         "overrides": []
       },
+      "gridPos": {
+        "h": 8,
+        "w": 12,
+        "x": 0,
+        "y": 4
+      },
+      "id": 5,
       "targets": [
         {
-          "refId": "A",
           "expr": "sum by (status) (rate(yernau_gaming_http_requests_total[5m]))",
+          "instant": false,
           "legendFormat": "{{status}}",
-          "instant": false
+          "refId": "A"
         }
-      ]
+      ],
+      "title": "Requests by status",
+      "type": "timeseries"
     },
     {
-      "id": 6,
-      "title": "Request duration p95",
-      "type": "timeseries",
-      "gridPos": {
-        "x": 12,
-        "y": 4,
-        "w": 12,
-        "h": 8
-      },
       "datasource": {
         "type": "prometheus",
         "uid": "prometheus"
@@ -165,25 +148,25 @@
         },
         "overrides": []
       },
+      "gridPos": {
+        "h": 8,
+        "w": 12,
+        "x": 12,
+        "y": 4
+      },
+      "id": 6,
       "targets": [
         {
-          "refId": "A",
           "expr": "histogram_quantile(0.95, sum by (le) (rate(yernau_gaming_http_request_duration_seconds_bucket[5m])))",
+          "instant": false,
           "legendFormat": "p95",
-          "instant": false
+          "refId": "A"
         }
-      ]
+      ],
+      "title": "Request duration p95",
+      "type": "timeseries"
     },
     {
-      "id": 7,
-      "title": "Job outcomes",
-      "type": "timeseries",
-      "gridPos": {
-        "x": 0,
-        "y": 12,
-        "w": 12,
-        "h": 8
-      },
       "datasource": {
         "type": "prometheus",
         "uid": "prometheus"
@@ -192,25 +175,25 @@
         "defaults": {},
         "overrides": []
       },
+      "gridPos": {
+        "h": 8,
+        "w": 12,
+        "x": 0,
+        "y": 12
+      },
+      "id": 7,
       "targets": [
         {
-          "refId": "A",
           "expr": "sum by (kind, outcome) (increase(yernau_gaming_job_outcomes_total[15m]))",
+          "instant": false,
           "legendFormat": "{{kind}} {{outcome}}",
-          "instant": false
+          "refId": "A"
         }
-      ]
+      ],
+      "title": "Job outcomes",
+      "type": "timeseries"
     },
     {
-      "id": 8,
-      "title": "Rate limited",
-      "type": "timeseries",
-      "gridPos": {
-        "x": 12,
-        "y": 12,
-        "w": 12,
-        "h": 8
-      },
       "datasource": {
         "type": "prometheus",
         "uid": "prometheus"
@@ -221,14 +204,31 @@
         },
         "overrides": []
       },
+      "gridPos": {
+        "h": 8,
+        "w": 12,
+        "x": 12,
+        "y": 12
+      },
+      "id": 8,
       "targets": [
         {
-          "refId": "A",
           "expr": "sum by (scope) (rate(yernau_gaming_rate_limited_total[5m]))",
+          "instant": false,
           "legendFormat": "{{scope}}",
-          "instant": false
+          "refId": "A"
         }
-      ]
+      ],
+      "title": "Rate limited",
+      "type": "timeseries"
     }
-  ]
+  ],
+  "refresh": "1m",
+  "schemaVersion": 41,
+  "time": {
+    "from": "now-6h",
+    "to": "now"
+  },
+  "title": "Kubo",
+  "uid": "kubo"
 }

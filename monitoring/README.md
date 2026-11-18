@@ -17,7 +17,7 @@ Rules:
 - Vaultwarden is watched only through the presence of its container.
 - Everything rides on the miniPC and its mail server: if the miniPC falls, no alert leaves.
 
-Operate: `docker compose up -d`, then `./monitoring.sh verify`. Edit dashboards in `dashboards.py` and run it. New site: add it to `prometheus/prometheus.yml`, then `docker kill -s HUP monitoring-prometheus-1`.
+Operate: `docker compose up -d`, then `./monitoring.sh verify`. Edit dashboards in the Grafana UI and save, then `./monitoring.sh export` to write them to `grafana/dashboards` for git and the backup (the Grafana volume is not backed up). New site: add it to `prometheus/prometheus.yml`, then `docker kill -s HUP monitoring-prometheus-1`.
 
 The Tailscale identity is the external volume `monitoring_ts_state`. To re-enrol: `MONITOR_TS_AUTHKEY=... docker compose up -d --force-recreate monitor-ts`, then recreate without the variable.
 

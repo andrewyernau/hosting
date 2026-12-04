@@ -65,4 +65,24 @@ NFT
 
 echo "edge-tunnel up: $VPS_ENDPOINT -> $WEB_TARGET_IP { $WEB_PORTS }, $HOST_TARGET_IP { $HOST_PORTS } udp { $HOST_UDP_PORTS }, $MAIL_TARGET_IP { $MAIL_PORTS }; relay $MAIL_TARGET_IP -> $VPS_TUNNEL_IP:$RELAY_PORT"
 trap 'ip link del wg0 2>/dev/null; exit 0' TERM INT
-while :; do sleep 3600 & wait $!; done
+
+# Self-heal after a home internet outage: keepalives keep a stale NAT/conntrack
+# entry for our UDP source port alive forever, so WireGuard never recovers on
+# its own. If there has been no handshake for STALE_AFTER seconds, rebind to a
+# new random source port, which creates a fresh NAT mapping.
+STALE_AFTER=${STALE_AFTER:-180}
+CHECK_EVERY=${CHECK_EVERY:-30}
+last_action=$(date +%s)
+while :; do
+	sleep "$CHECK_EVERY" & wait $!
+	now=$(date +%s)
+	hs=$(wg show wg0 latest-handshakes | awk '{print $2}')
+	hs=${hs:-0}
+	[ "$hs" -gt "$last_action" ] && last_action=$hs
+	if [ $((now - last_action)) -ge "$STALE_AFTER" ]; then
+		old_port=$(wg show wg0 listen-port)
+		wg set wg0 listen-port 0 peer "$VPS_PUBLIC_KEY" endpoint "$VPS_ENDPOINT"
+		echo "edge-tunnel: no handshake for $((now - last_action))s, source port $old_port -> $(wg show wg0 listen-port)"
+		last_action=$now
+	fi
+done

@@ -5,7 +5,14 @@ Contenedor sin capacidades salvo `NET_ADMIN` en su propio namespace de red,
 sistema de ficheros de solo lectura y la clave como secreto (root 400).
 
 Casa **marca** al VPS (keepalive 25 s), así que el router no necesita ningún
-puerto abierto. Lo que llega por el túnel solo puede ir a:
+puerto abierto.
+
+Si se cae internet en casa, la entrada NAT del puerto UDP de origen puede quedar
+rota y los keepalives la mantienen viva, así que WireGuard no se recupera solo.
+El entrypoint lo vigila: si pasan `STALE_AFTER` segundos (180) sin handshake,
+cambia a un puerto de origen aleatorio nuevo y lo registra en `docker logs`
+(`no handshake for ...s, source port A -> B`). Probado el 2026-11-20 bloqueando
+el puerto actual: se recuperó solo en 3 min. Lo que llega por el túnel solo puede ir a:
 
 | Puertos | Destino |
 |---|---|

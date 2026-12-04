@@ -25,6 +25,10 @@ scrape_configs:
     static_configs: [{targets: ["worker:9464"]}]
   - job_name: gaming-postgres
     static_configs: [{targets: ["postgres-exporter:9187"]}]
+  # Nutria: API (peticiones, latencia, correo, webhooks) y cifras agregadas de su BD (planes, pagos, cola del motor, IA)
+  - job_name: nutria-api
+    authorization: {credentials_file: /run/nutria-metrics.token}
+    static_configs: [{targets: ["nutria-api:9464"]}]
 
   # Probes run on the VPS, so they cross the public path: HAProxy, tunnel, Caddy, app.
   - job_name: web

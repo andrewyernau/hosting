@@ -18,6 +18,8 @@ cmd_verify() {
   not_public() { ! curl -fsS --max-time 8 --resolve "monitor.tail0ca86f.ts.net:443:143.20.32.134" "$URL/api/health"; }
   vps_loopback() { ! ssh -o BatchMode=yes vps-proxy "ss -ltnH | awk '{print \$4}' | grep -E ':(9100|9115|8405)\$' | grep -v '^127\\.0\\.0\\.1:'"; }
   target_up() { docker exec monitoring-prometheus-1 wget -qO- "http://localhost:9090/api/v1/query?query=up{job=\"$1\"}" | python3 -I -c 'import json,sys; r=json.load(sys.stdin)["data"]["result"]; sys.exit(not (r and all(x["value"][1]=="1" for x in r)))'; }
+  # Nutria's metrics need the token: without it the API answers 401
+  nutria_token_required() { docker exec monitoring-prometheus-1 sh -c '! wget -qO- http://nutria-api:9464/metrics'; }
   check 'no host ports in the stack' no_host_ports
   check 'Funnel is off' no_funnel
   check 'no auth key left in the container' no_key
@@ -25,7 +27,8 @@ cmd_verify() {
   check 'Grafana answers over the tailnet' answers
   check 'Grafana does not answer through the VPS' not_public
   check 'VPS exporters listen on loopback only' vps_loopback
-  for name in node cadvisor haproxy gaming-api gaming-worker gaming-postgres web tcp tls; do check "Prometheus scrapes $name" target_up "$name"; done
+  for name in node cadvisor haproxy gaming-api gaming-worker gaming-postgres nutria-api web tcp tls; do check "Prometheus scrapes $name" target_up "$name"; done
+  check 'Nutria metrics refuse requests without the token' nutria_token_required
   return "$failed"
 }
 

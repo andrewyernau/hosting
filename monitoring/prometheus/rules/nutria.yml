@@ -1,0 +1,59 @@
+groups:
+  - name: nutria
+    rules:
+      - alert: NutriaApiDown
+        expr: up{job="nutria-api"} == 0
+        for: 2m
+        labels: {severity: critical}
+        annotations: {summary: "La API de Nutria no responde a Prometheus"}
+      - alert: NutriaDatabaseUnreadable
+        expr: nutria_db_up == 0
+        for: 5m
+        labels: {severity: critical}
+        annotations: {summary: "La API de Nutria no puede leer su base de datos"}
+      - alert: NutriaHighErrorRate
+        expr: sum(rate(nutria_http_requests_total{status=~"5.."}[5m])) / clamp_min(sum(rate(nutria_http_requests_total[5m])), 0.001) > 0.05
+        for: 10m
+        labels: {severity: warning}
+        annotations: {summary: "Más del 5 % de las peticiones a Nutria fallan con 5xx"}
+      - alert: NutriaSlow
+        expr: histogram_quantile(0.95, sum by (le) (rate(nutria_http_request_duration_seconds_bucket{route!~".*/health/uploads|.*/silhouette/.*"}[10m]))) > 2
+        for: 15m
+        labels: {severity: warning}
+        annotations: {summary: "El 5 % más lento de las peticiones a Nutria tarda más de 2 s"}
+      # El worker procesa planes, cierres, altas, borrados y avisos: si la cola no avanza, nada de eso pasa
+      - alert: NutriaWorkerStalled
+        expr: nutria_job_oldest_queued_seconds > 900
+        for: 5m
+        labels: {severity: critical}
+        annotations: {summary: "Un trabajo del motor de Nutria lleva más de 15 minutos en cola (¿worker parado?)"}
+      - alert: NutriaJobsFailing
+        expr: sum(nutria_jobs_finished_1h{status="failed"}) >= 3
+        labels: {severity: warning}
+        annotations: {summary: "{{ $value }} trabajos del motor de Nutria han fallado en la última hora"}
+      - alert: NutriaWebhookFailures
+        expr: sum by (provider) (nutria_webhooks_24h{status=~"failed|stuck"}) > 0
+        for: 15m
+        labels: {severity: critical}
+        annotations: {summary: "Webhooks de pagos de Nutria ({{ $labels.provider }}) fallidos o colgados: puede haber planes sin aplicar"}
+      - alert: NutriaWebhookRejected
+        expr: increase(nutria_webhook_total{outcome=~"bad_signature|bad_auth"}[1h]) > 5
+        labels: {severity: warning}
+        annotations: {summary: "Llegan webhooks de pagos con firma o secreto incorrectos ({{ $labels.provider }})"}
+      - alert: NutriaBillingDenied
+        expr: nutria_billing_changes_24h{direction="denied"} > 0
+        labels: {severity: warning}
+        annotations: {summary: "Un pago de Nutria no cuadraba con su cuenta y no se aplicó: revisar con salud cuenta pagos"}
+      - alert: NutriaAiDailyBudget
+        expr: nutria_ai_tokens_today > 6.4e6
+        labels: {severity: warning}
+        annotations: {summary: "Nutria ha gastado más del 80 % del tope diario de TypeSafe (8 M tokens)"}
+      - alert: NutriaDeletionPending
+        expr: nutria_deletion_oldest_seconds > 3600
+        for: 10m
+        labels: {severity: critical}
+        annotations: {summary: "Una cuenta borrada de Nutria lleva más de 1 h con archivos sin borrar (derecho de supresión)"}
+      - alert: NutriaMailFailing
+        expr: increase(nutria_mail_total{outcome="failed"}[1h]) > 3
+        labels: {severity: warning}
+        annotations: {summary: "Nutria no consigue enviar correos (verificación, contraseña, invitaciones)"}

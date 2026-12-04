@@ -9,6 +9,7 @@ Prometheus, Alertmanager and Grafana for everything hosted here, at https://moni
 | VPS and HAProxy | loopback exporters on the VPS, reached by the `vps` SSH tunnel container |
 | Webs, mail, game ports | blackbox-exporter on the VPS, so probes cross the public path |
 | Kubo | joins `yernau-gaming_observability`; exporters stay in the Kubo stack |
+| Nutria | joins `nutria_observability` (internal); scrapes `nutria-api:9464` with the bearer token in `secrets/nutria-metrics.token` (same `METRICS_TOKEN` as `~/src/nutria/.env`). HTTP, worker queue, plans, payments, mail and AI, aggregated only. Dashboard «Nutria», rules `prometheus/rules/nutria.yml` |
 | Backups | `backup-metric.sh`, an `ExecStartPost` drop-in on the backup units |
 
 Rules:

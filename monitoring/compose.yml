@@ -50,7 +50,9 @@ services:
     volumes:
       - ./prometheus:/etc/prometheus:ro
       - prometheus_data:/prometheus
-    networks: [metrics, kubo]
+      # token de las métricas de Nutria (el mismo METRICS_TOKEN de ~/src/nutria/.env)
+      - ./secrets/nutria-metrics.token:/run/nutria-metrics.token:ro
+    networks: [metrics, kubo, nutria]
 
   alertmanager:
     <<: *hardening
@@ -106,6 +108,10 @@ networks:
   egress: {}
   kubo:
     name: yernau-gaming_observability
+    external: true
+  # Nutria (~/src/nutria/compose.yml): solo su API, en el puerto de métricas con token
+  nutria:
+    name: nutria_observability
     external: true
 
 volumes:

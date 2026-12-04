@@ -52,6 +52,8 @@ services:
     command: ["bun", "/app/api/src/worker.ts"]
     env_file: [.env]
     restart: unless-stopped
+    # Longer than a panel call (30s), so a stop lets the running job finish.
+    stop_grace_period: 45s
     depends_on: {migrate: {condition: service_completed_successfully}}
     networks: [data, observability, egress, panel-api]
     security_opt: [no-new-privileges:true]

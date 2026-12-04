@@ -13,7 +13,7 @@ services:
     sysctls:
       net.ipv4.ip_forward: "1"
       net.ipv4.conf.all.rp_filter: "1"
-    secrets: [wg_home_key]
+    secrets: [wg_home_key, wg_psk]
     networks:
       edge:
         ipv4_address: 10.203.66.2
@@ -34,3 +34,5 @@ networks:
 secrets:
   wg_home_key:
     file: ./secrets/wg-home.key
+  wg_psk:
+    file: ./secrets/wg-psk.key

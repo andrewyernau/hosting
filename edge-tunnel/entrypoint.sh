@@ -13,8 +13,11 @@ VPS_PORT=${VPS_ENDPOINT##*:}
 
 ip link del wg0 2>/dev/null || true
 ip link add wg0 type wireguard
+# The preshared key adds a symmetric layer to the X25519 handshake, so traffic
+# recorded today cannot be decrypted later by a quantum computer.
 wg set wg0 private-key /run/secrets/wg_home_key \
   peer "$VPS_PUBLIC_KEY" endpoint "$VPS_ENDPOINT" \
+  preshared-key /run/secrets/wg_psk \
   allowed-ips "$VPS_TUNNEL_IP/32" persistent-keepalive 25
 ip addr add "$TUNNEL_ADDR" dev wg0
 ip link set wg0 mtu 1420 up

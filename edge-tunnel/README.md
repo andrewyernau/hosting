@@ -2,7 +2,9 @@
 
 Extremo de casa del túnel WireGuard con [vps-proxy](../vps-proxy/README.md).
 Contenedor sin capacidades salvo `NET_ADMIN` en su propio namespace de red,
-sistema de ficheros de solo lectura y la clave como secreto (root 400).
+sistema de ficheros de solo lectura y las claves como secretos (root 400): la privada `wg-home.key` y la precompartida
+`wg-psk.key`, que añade una capa post-cuántica al handshake (ver
+[vps-proxy](../vps-proxy/README.md)).
 
 Casa **marca** al VPS (keepalive 25 s), así que el router no necesita ningún
 puerto abierto.

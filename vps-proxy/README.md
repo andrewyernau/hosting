@@ -75,3 +75,9 @@ antes de aplicar y `sudo systemctl stop nft-rollback.timer` tras comprobar SSH.
 
 Este directorio es un espejo sin secretos. Las claves privadas viven solo en
 `/etc/wireguard/vps.key` (VPS) y `../edge-tunnel/secrets/wg-home.key` (casa).
+
+Desde el 2026-12-04 el túnel lleva además una clave precompartida (capa post-cuántica
+sobre el X25519 de WireGuard), la misma en `/etc/wireguard/home.psk` (VPS) y
+`../edge-tunnel/secrets/wg-psk.key` (casa). Si se rota, hay que cambiarla en los dos
+lados a la vez: `sudo wg set wg0 peer <pub casa> preshared-key /etc/wireguard/home.psk`
+en el VPS y `docker compose up -d --build --wait` en edge-tunnel.

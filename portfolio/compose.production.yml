@@ -23,9 +23,7 @@ services:
       context: ./source
       dockerfile: api/Dockerfile
       target: runtime
-    # The runtime image's working directory is /app/api. Invoke the migration
-    # entrypoint directly so this remains independent of Bun script resolution.
-    command: ["bun", "src/db/migrate.ts"]
+    command: ["./portfolio", "migrate"]
     environment: &api-environment
       APP_ENV: production
       API_PORT: 3000
@@ -62,12 +60,14 @@ services:
       target: runtime
     restart: unless-stopped
     environment: *api-environment
-    command: ["bun", "run", "start"]
+    # The executable ignores SIGTERM when it runs as PID 1.
+    init: true
+    command: ["./portfolio"]
     depends_on:
       migrate:
         condition: service_completed_successfully
     healthcheck:
-      test: ["CMD", "bun", "-e", "fetch('http://127.0.0.1:3000/api/v1/health/live').then(r=>{if(!r.ok)process.exit(1)})"]
+      test: ["CMD", "wget", "-q", "-O", "/dev/null", "http://127.0.0.1:3000/api/v1/health/live"]
       interval: 10s
       timeout: 3s
       retries: 10
@@ -81,7 +81,9 @@ services:
       target: runtime
     restart: unless-stopped
     environment: *api-environment
-    command: ["bun", "run", "worker"]
+    # The executable ignores SIGTERM when it runs as PID 1.
+    init: true
+    command: ["./portfolio", "worker"]
     depends_on:
       migrate:
         condition: service_completed_successfully
